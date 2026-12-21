@@ -219,6 +219,75 @@
       100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
     }
 
+    /* Khung ảnh nhóm trang đăng nhập kèm hiệu ứng lấp lánh lướt qua */
+    .group-photo-wrap {
+      position: relative;
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24, #38bdf8, #f43f5e, #f59e0b);
+      background-size: 260% 260%;
+      animation: photoBorderFlow 5s ease infinite, photoGlowPulse 3.2s ease-in-out infinite;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .group-photo-wrap:hover {
+      transform: translateY(-4px) scale(1.02);
+    }
+    @keyframes photoBorderFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes photoGlowPulse {
+      0%, 100% { box-shadow: 0 10px 28px rgba(245, 158, 11, 0.30), 0 4px 14px rgba(56, 189, 248, 0.20); }
+      50% { box-shadow: 0 14px 36px rgba(245, 158, 11, 0.52), 0 6px 20px rgba(244, 63, 94, 0.28); }
+    }
+    .group-photo-frame {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #fef3c7 0%, #e0f2fe 50%, #fce7f3 100%);
+    }
+    .dark .group-photo-frame {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #312e81 100%);
+    }
+    .group-photo-frame::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: -85%;
+      width: 55%;
+      height: 180%;
+      background: linear-gradient(
+        115deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.62) 48%,
+        rgba(253, 224, 71, 0.35) 55%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(22deg);
+      animation: photoShimmerSweep 2.9s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 3;
+    }
+    @keyframes photoShimmerSweep {
+      0% { left: -90%; }
+      55%, 100% { left: 150%; }
+    }
+    .sparkle-star {
+      position: absolute;
+      pointer-events: none;
+      color: #f59e0b;
+      text-shadow: 0 0 8px rgba(250, 204, 21, 0.9);
+      animation: starTwinkle 2.2s ease-in-out infinite;
+      z-index: 5;
+      line-height: 1;
+    }
+    @keyframes starTwinkle {
+      0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.45; }
+      50% { transform: scale(1.25) rotate(18deg); opacity: 1; }
+    }
+
     /* Nút tối ưu chạm di động */
     .touch-btn {
       min-height: 44px;
@@ -266,14 +335,27 @@
 
     <!-- Nội dung chính đăng nhập -->
     <div class="w-full max-w-4xl my-auto py-6 flex flex-col items-center text-center">
-      <!-- Logo học thuật -->
-      <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 p-0.5 shadow-lg mb-3.5 flex items-center justify-center">
-        <div class="w-full h-full rounded-[14px] bg-white dark:bg-slate-900 flex items-center justify-center">
-          <svg class="w-9 h-9 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14v7" />
-          </svg>
+      <!-- Khung ảnh nhóm Lò Tôn (thay cho icon mũ vuông) -->
+      <div class="group-photo-wrap mb-4">
+        <span class="sparkle-star text-base -top-2.5 -left-2" style="animation-delay: 0s;">✦</span>
+        <span class="sparkle-star text-sm -top-2 -right-2.5" style="animation-delay: 0.7s;">✧</span>
+        <span class="sparkle-star text-sm -bottom-2 -left-2.5" style="animation-delay: 1.2s;">✧</span>
+        <span class="sparkle-star text-base -bottom-2.5 -right-2" style="animation-delay: 0.4s;">✦</span>
+
+        <div class="group-photo-frame w-[195px] h-[235px] sm:w-[215px] sm:h-[255px]">
+          <img
+            src="anh-nhom.jpg"
+            alt="Ảnh nhóm Lò Tôn"
+            class="w-full h-full object-cover"
+            style="object-position: center 40%;"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
+          />
+          <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
+            <span class="text-4xl mb-2">📸</span>
+            <p class="text-xs sm:text-sm font-bold text-slate-700 dark:text-amber-200 leading-snug">
+              Đặt ảnh <span class="text-rose-600 dark:text-amber-300">anh-nhom.jpg</span> cùng thư mục GitHub
+            </p>
+          </div>
         </div>
       </div>
 
