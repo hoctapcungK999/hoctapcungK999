@@ -424,6 +424,17 @@ body.hoa .mock{position:relative;overflow:hidden}
 body.hoa .mock::after{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(100deg,transparent,#fff8,transparent);transform:translateX(-120%);animation:quet 2.8s ease-in-out infinite}
 @keyframes quet{60%,100%{transform:translateX(450%)}}
 @media (prefers-reduced-motion:reduce){.fx-hoa{display:none!important}body.hoa .tu,body.hoa details.chap>summary .elem,body.hoa .mock::after{animation:none}}
+.hang{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:10px 0}
+.hang .mtbtn{width:auto;margin:0;font-size:1rem;padding:12px 16px}.hang .tu{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:0;padding:12px 14px;border:3px solid #16a34a;border-radius:14px;background:var(--card,#fff)}
+.hang .tu b{color:#15803d;font-size:1.05rem;text-align:left;margin-right:auto}.hang .tu small{display:block}.hang .tu button{font-size:.95rem;padding:9px 14px;min-height:44px;margin:0}
+.donebtn{font-size:.8rem;font-weight:800;padding:5px 10px;margin:6px 0}.donebtn[aria-pressed="true"]{background:#16a34a;color:#fff;border-color:#16a34a}
+.tiendo{position:relative;z-index:2;width:min(460px,100%);margin:10px auto 0;color:#fff;text-shadow:0 1px 4px #000a}.tiendo>div:first-child{display:flex;justify-content:space-between;font-size:1.05rem}
+.tiendo .thanh{height:18px;margin:4px 0;border-radius:99px;background:#0006;border:2px solid #fff;overflow:hidden}
+.tiendo .thanh i{display:block;height:100%;border-radius:99px;background:repeating-linear-gradient(45deg,#fff0 0 8px,#fff5 8px 16px),linear-gradient(90deg,#f43f5e,#f59e0b,#fde047,#22c55e,#06b6d4,#8b5cf6,#ec4899);transition:width .6s;box-shadow:0 0 12px #fde047}
+.tiendo p{margin:0;font-weight:800;text-align:center}
+.hero{gap:6px;padding:12px 10px}.hero .cd p{font-size:.9rem}.hero .cd .units{display:flex;justify-content:center;gap:6px;margin:4px 0}
+.hero .tiendo{margin:4px auto 0}.hero .tiendo>div:first-child{font-size:.9rem}.hero .tiendo .thanh{height:12px}.hero .tiendo p{font-size:.85rem}
+.hero .aim{margin-top:2px;font-size:1rem}.hero .aim button,.hero .aim input{font-size:.85rem;padding:3px 10px;min-height:32px}
 </style>
 </head>
 <body>
@@ -646,15 +657,34 @@ function matran(){
   el.onclick=e=>{e.stopPropagation();if(e.target.tagName==='IMG')e.target.classList.toggle('big');else if(e.target===el||e.target.closest('button'))el.remove()};
   document.body.append(el);
 }
+/* tick đã học: Hóa gồm 5 ô lý thuyết + 5 ô bài tập, Sinh theo từng bài */
+const doneKey=()=>'sinh12-done-'+(isHoa()?'hoa':'sinh');
+const getDone=()=>{try{const d=new Set(JSON.parse(localStorage.getItem(doneKey())||'[]'));
+  HOA.forEach((l,i)=>{if(d.delete('L'+i)){d.add(`P${i}-0`);d.add(`P${i}-1`)}});return d}catch(e){return new Set()}};
+const ids=a=>a.map(q=>q.id);
+const units=()=>isHoa()?[...HOA.flatMap((l,i)=>[0,1].map(v=>[`P${i}-${v}`,ids(l.q.filter(q=>q.lv===v))])),...HOA.map((l,i)=>['T'+i,ids(soTT(l))]),['TU',ids(tuQ())]]:SINH.map((l,i)=>['B'+i,ids(l.q)]);
+const tick=k=>{const on=getDone().has(k);return `<button class="donebtn" data-tick="${k}" aria-pressed="${on}">${on?'✅ Đã học xong':'⬜ Hoàn thành'}</button>`};
+function progHTML(){
+  const d=getDone(),u=units(),all=new Set(u.flatMap(x=>x[1])).size,n=new Set(u.filter(x=>d.has(x[0])).flatMap(x=>x[1])).size,/* câu trùng chỉ tính một lần */ pc=Math.round(n/all*100);
+  const msg=pc>=100?'HOÀN THÀNH RỒI, ĐỈNH QUÁ! 🏆':pc>=75?'Sắp về đích rồi, ráng lên! 🚀':pc>=50?'Hơn nửa chặng rồi, quá dữ! 🔥':pc>0?'CỐ LÊN, từng bước một nha! 💪':'Bắt đầu bài đầu tiên thôi, CỐ LÊN! ✨';
+  return `<div class="tiendo" role="status"><div><b>${n}/${all} câu</b><b>${pc}%</b></div><div class="thanh"><i style="width:${pc}%"></i></div><p>${msg}</p></div>`;
+}
+function tickClick(b){
+  const d=getDone(),k=b.dataset.tick;d.has(k)?d.delete(k):d.add(k);
+  try{localStorage.setItem(doneKey(),JSON.stringify([...d]))}catch(e){}
+  b.setAttribute('aria-pressed',d.has(k));b.textContent=d.has(k)?'✅ Đã học xong':'⬜ Hoàn thành';
+  const t=app.querySelector('.tiendo');if(t)t.outerHTML=progHTML();
+  if(d.has(k))toast('Giỏi quá! Thêm một phần nữa xong rồi 🎉');
+}
 function chaptersHTML(delay){
   const two=id=>`<button class="soft" data-go="practice" data-id="${id}">Luyện tập</button><button class="main" data-go="exam" data-id="${id}">Thi thật</button>`;
-  return `<button class="mtbtn" data-mt>📋 XEM MA TRẬN</button>
-  <div class="card in tu" ${delay()}><h3>✅ 23 CÂU TLN CHẮC CHẮN CHO</h3><p>(0.75 – 1.00) (CAM KẾT)</p><div class="btns">${two('t:tu')}</div></div>
+  return `<div class="hang"><button class="mtbtn" data-mt>📋 XEM MA TRẬN</button>
+  <div class="tu"><b>✅ 23 CÂU TLN CHẮC CHẮN CHO<small>(0.75 – 1.00) (CAM KẾT)</small></b>${two('t:tu')}${tick('TU')}</div></div>
   <h2>Từng chương</h2><div class="cards">${HOA.map((l,i)=>`<details class="card in chap" ${delay()}><summary><div class="meta"><span class="elem e${i}" aria-hidden="true"><small>${l.n}</small><b>${ELEM[i]}</b></span><span class="tag">${l.q.filter(q=>q.lv<2).length} câu lý thuyết</span></div><h3>Chương ${l.n}. ${l.title}</h3></summary>
-    ${LV.map((n,v)=>{const g=l.q.filter(q=>q.lv===v);if(v===2||!g.length)return '';const first=g[0].no,lastN=g[g.length-1].no;return `<div class="lvrow"><span><b>Phần ${v+1}. ${n}</b><small>Câu ${first} – ${lastN}</small></span><div class="btns">${two(`c:${i}:${v}`)}</div></div>`}).join('')}
+    ${LV.map((n,v)=>{const g=l.q.filter(q=>q.lv===v);if(v===2||!g.length)return '';const first=g[0].no,lastN=g[g.length-1].no;return `<div class="lvrow"><span><b>Phần ${v+1}. ${n}</b><small>Câu ${first} – ${lastN}</small></span><div class="btns">${tick(`P${i}-${v}`)}${two(`c:${i}:${v}`)}</div></div>`}).join('')}
     <div class="lvrow all"><span><b>Cả chương</b></span><div class="btns">${two('c:'+i)}</div></div><button class="main dsgl" data-go="practice" data-id="d:${i}">ĐÚNG SAI GIẢ LẬP</button></details>`).join('')}</div>
   <h2>Bài tập</h2><details class="card in chap calc" ${delay()}><summary><div class="meta"><span class="tag">Câu ${SO_LT+1} – ${soCau}</span></div><h3>${SO_TT} CÂU BÀI TẬP</h3></summary>
-  ${HOA.map((l,i)=>`<div class="lvrow"><span><b>${l.title}</b><small>Câu ${soTT(l)[0].no} – ${soTT(l).at(-1).no}</small></span><div class="btns">${two('t:'+i)}</div></div>`).join('')}
+  ${HOA.map((l,i)=>`<div class="lvrow"><span><b>${l.title}</b><small>Câu ${soTT(l)[0].no} – ${soTT(l).at(-1).no}</small></span><div class="btns">${tick('T'+i)}${two('t:'+i)}</div></div>`).join('')}
   <div class="lvrow all"><span><b>Làm cả ${SO_TT} câu</b></span><div class="btns">${two('t:all')}</div></div></details>`;
 }
 /* 5 bạn đứng trước bậc thang; chọn môn thì chạy lên */
@@ -730,10 +760,10 @@ function home(){
   let d=0;const delay=()=>`style="animation-delay:${(d++)*70}ms"`;
   const two=id=>`<div class="btns"><button class="soft" data-go="practice" data-id="${id}">Luyện tập</button><button class="main" data-go="exam" data-id="${id}">Thi thật</button></div>`;
   app.innerHTML=`<div class="wrap"><header class="home"><div class="dna" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`<i style="animation-delay:${-i*.22}s"></i>`).join('')}</div><div class="htext"><small>SONG MÔN HÓA - SINH</small><h1>${isHoa()?'ÔN THI HÓA HỌC 12':'ÔN THI SINH HỌC CUỐI KÌ 1'}</h1></div><button class="soft switch" id="switch">⇄ Đổi môn</button>${themeBtn()}</header>
-  <div class="hero">${crewHTML(isHoa())}<span class="helix l" aria-hidden="true"></span><span class="helix r" aria-hidden="true"></span><i style="width:120px;height:120px;left:-30px;top:-40px"></i><i style="width:70px;height:70px;right:8%;bottom:-20px;animation-delay:-2s"></i><i style="width:36px;height:36px;right:24%;top:14px;animation-delay:-4s"></i>${isHoa()?LAB:GLASS}<div class="cd" id="cd"></div><div class="aim">${aimHTML()}</div></div>
+  <div class="hero"><div class="cd" id="cd"></div>${progHTML()}<div class="aim">${aimHTML()}</div></div>
   ${saved?`<h2>Bài đang làm dở</h2><div class="card in"><h3>${esc(saved.title)}</h3><div class="btns"><button id="drop">Bỏ bài</button><button class="main" id="resume">Làm tiếp</button></div></div>`:''}
   
-  ${isHoa()?chaptersHTML(delay):`<h2>Từng bài</h2><div class="cards">${DATA.map((l,i)=>`<div class="card in" ${delay()}><div class="meta">${bio(l.n)}<span class="tag">${l.q.length} câu</span></div><h3>Bài ${l.n}. ${l.title}</h3>${two(i)}</div>`).join('')}</div>`}
+  ${isHoa()?chaptersHTML(delay):`<h2>Từng bài</h2><div class="cards">${DATA.map((l,i)=>`<div class="card in" ${delay()}><div class="meta">${bio(l.n)}<span class="tag">${l.q.length} câu</span></div><h3>Bài ${l.n}. ${l.title}</h3>${tick('B'+i)}${two(i)}</div>`).join('')}</div>`}
   <h2>Nhiều bài</h2><button class="main mix-open" id="mixbtn" aria-expanded="${mixOpen}">Kết hợp ${mixOpen?'▲':'▼'}</button>
   <div class="card wide in" id="mixbox" ${mixOpen?'':'hidden'}>
    <div class="parts"><button class="soft" id="fullbtn">FULL (chọn hết ${total} câu)</button><button id="nonebtn">Bỏ chọn</button></div>
@@ -1306,6 +1336,7 @@ document.addEventListener('click',e=>{
   if(b.hasAttribute('data-theme-btn')){setTheme(!document.documentElement.classList.contains('dark'));return}
   if(b.hasAttribute('data-font-btn')){const on=document.documentElement.classList.toggle('sysfont');try{localStorage.setItem('sinh12-font',on?'1':'0')}catch(x){}return}
   if(b.dataset.aim){aimClick(b);return}
+  if(b.dataset.tick){e.preventDefault();tickClick(b);return}
   if(b.hasAttribute('data-mt')){matran();return}
   if(b.dataset.tl){tlPool=b.dataset.tl;try{localStorage.setItem('sinh12-tlpool',tlPool)}catch(x){}app.querySelectorAll('[data-tl]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
   if(!S){
